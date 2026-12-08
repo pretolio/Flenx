@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1+1
+
+- **docs:** o exemplo de `FlenxAi` mostra só o essencial; `mcpUrl`, `agentCardUrl`, `askUrl` e `openApiUrl` são opcionais (só para apontar a um backend de agente em outro endereço).
+
 ## 0.6.1
 
 - **fix(lint):** os 26 avisos do pub.dev (`package:flutter/material.dart` obsoleto) — o shell/admin usa `package:material_ui/material_ui.dart`. O mínimo passa a ser Dart ^3.13 / Flutter ≥ 3.47.

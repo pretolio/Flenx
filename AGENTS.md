@@ -676,11 +676,15 @@ await FlenxApp.run(
     contactEndpoint: '/api/leads.php',                          // POST JSON → ferramenta enviar_contato
     contactFields: [AiContactField('email', 'E-mail', required: true, format: 'email')],
     catalog: [AiCatalogItem(name: 'Serviço', url: '/servico/', description: '…', keywords: ['palavra'])],
-    mcpUrl: 'https://…/mcp',                                    // opcional: MCP/A2A/ask/OpenAPI de um backend existente
-    agentCardUrl: 'https://…/.well-known/agent-card.json',
+    a2aEndpoint: '/api/a2a.php',                                // opcional: agente A2A do próprio site (cartão gerado sozinho)
   ),
 );
 ```
+
+Só `contactEndpoint`, `catalog` e o token são do seu projeto. Todo o resto (ARD, `ai.json`, catálogo, `llms.txt`,
+Markdown por página, WebMCP, cabeçalhos) é gerado sozinho. `mcpUrl`, `agentCardUrl`, `askUrl` e `openApiUrl`
+**não são obrigatórios**: só servem para apontar para um backend de agente que já existe em **outro** endereço
+(ex.: as landings apontam para o MCP do site principal). Sem eles, a lib simplesmente não os anuncia.
 
 | O que o build gera | Onde |
 |---|---|
