@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import '../ai/ai_a2a_php_generator.dart';
+import '../ai/flenx_ai.dart';
 import '../db/db_model.dart';
+import '../seo/models/seo_config.dart';
 import '../db/sql_migration_generator.dart';
 import 'api_action.dart';
 import 'api_endpoint.dart';
@@ -22,16 +25,34 @@ class PhpApiGenerator {
   }
 
   /// Escreve os `.php` em [dir] e, se houver [models], a `migrations.sql`.
+  ///
+  /// Com [ai] (com `a2aEndpoint`) e [seo], grava também o servidor A2A
+  /// (ex.: `a2a.php`) — o nome vem do `a2aEndpoint`. [notifyEmail] recebe os
+  /// contatos registrados por agentes (padrão: `seo.email`).
   Future<void> writeTo(
     String dir,
     List<ApiEndpoint> endpoints, {
     List<DbModel> models = const [],
+    FlenxAi? ai,
+    SeoConfig? seo,
+    String? notifyEmail,
   }) async {
     final out = Directory(dir);
     await out.create(recursive: true);
     generate(endpoints).forEach((name, content) {
       File('$dir/$name').writeAsStringSync(content);
     });
+    final a2a = ai?.a2aEndpoint;
+    if (a2a != null && seo != null) {
+      final name = a2a.split('/').last.split('?').first;
+      File('$dir/$name').writeAsStringSync(
+        AiA2aPhpGenerator(
+          siteUrl: seo.baseUrl.replaceAll(RegExp(r'/+$'), ''),
+          organization: seo.organizationName ?? seo.siteName,
+          notifyEmail: notifyEmail ?? seo.email ?? '',
+        ).generate(),
+      );
+    }
     if (models.isNotEmpty) {
       File(
         '$dir/migrations.sql',

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- **feat(ai):** `PhpApiGenerator.writeTo(..., ai:, seo:, notifyEmail:)` grava também o `a2a.php` quando há `FlenxAi.a2aEndpoint` — sem ferramenta manual no build. Docs esclarecem que `contactEndpoint` só informa a URL (o `leads.php` vem do `ApiEndpoint`).
+
 ## 0.6.1+1
 
 - **docs:** o exemplo de `FlenxAi` mostra só o essencial; `mcpUrl`, `agentCardUrl`, `askUrl` e `openApiUrl` são opcionais (só para apontar a um backend de agente em outro endereço).

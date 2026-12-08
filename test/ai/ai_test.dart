@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flenx/app.dart';
 import 'package:flenx/ai/ai.dart';
 import 'package:flenx/seo/models/faq_item.dart';
 import 'package:flenx/seo/models/route_meta.dart';
@@ -93,5 +95,26 @@ void main() {
     final h = const AiHtaccess(seo, ai).build();
     expect(h, contains("Header always set Link '</.well-known/ard.json>; rel=\"ard\""));
     expect(h, contains('text/markdown'));
+  });
+
+  test('PhpApiGenerator.writeTo grava o a2a.php quando há a2aEndpoint', () async {
+    final dir = Directory.systemTemp.createTempSync('flenx_a2a');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    const seo = SeoConfig(
+      baseUrl: 'https://exemplo.com/',
+      siteName: 'Exemplo',
+      description: 'd',
+      organizationName: 'Exemplo Ltda',
+      email: 'contato@exemplo.com',
+    );
+    await const PhpApiGenerator().writeTo(dir.path, const [], ai: const FlenxAi(a2aEndpoint: '/api/a2a.php'), seo: seo);
+    final php = File('${dir.path}/a2a.php').readAsStringSync();
+    expect(php, contains("FX_SITE = 'https://exemplo.com'"));
+    expect(php, contains("FX_ORG = 'Exemplo Ltda'"));
+    expect(php, contains("FX_NOTIFY = 'contato@exemplo.com'"));
+    final sem = Directory.systemTemp.createTempSync('flenx_sem');
+    addTearDown(() => sem.deleteSync(recursive: true));
+    await const PhpApiGenerator().writeTo(sem.path, const [], seo: seo);
+    expect(File('${sem.path}/a2a.php').existsSync(), isFalse);
   });
 }

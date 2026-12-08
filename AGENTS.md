@@ -686,12 +686,17 @@ Markdown por página, WebMCP, cabeçalhos) é gerado sozinho. `mcpUrl`, `agentCa
 **não são obrigatórios**: só servem para apontar para um backend de agente que já existe em **outro** endereço
 (ex.: as landings apontam para o MCP do site principal). Sem eles, a lib simplesmente não os anuncia.
 
+> **O que o Flenx gera e o que você declara:** `contactEndpoint: '/api/leads.php'` só **informa a URL** que as ferramentas
+> chamam; o `leads.php` vem da sua definição de `ApiEndpoint` no build PHP (`buildPhp = true` → `PhpApiGenerator`).
+> O `a2a.php` sai no mesmo `writeTo` quando você passa `ai:` (com `a2aEndpoint`) e `seo:`. Se o seu `tool/build.dart` já
+> chama `writeTo`, basta acrescentar `ai: ai, seo: seo`.
+
 | O que o build gera | Onde |
 |---|---|
 | Manifesto ARD (Agentic Resource Discovery) | `/.well-known/ard.json` + `<link rel="ard">` + `Agentmap:` no `robots.txt` |
 | Manifesto de IA e catálogo JSON | `/.well-known/ai.json`, `/ai/catalog.json` |
 | Markdown por página | `/<rota>/index.md` + `<link rel="alternate" type="text/markdown">` |
-| Agente A2A 1.0 (opcional) | `FlenxAi(a2aEndpoint: '/api/a2a.php')` → `/.well-known/agent-card.json`; o servidor vem de `AiA2aPhpGenerator(siteUrl:, organization:, notifyEmail:).generate()` gravado em `api/a2a.php` no build (ex.: `tool/gen_php.dart`) |
+| Agente A2A 1.0 (opcional) | `FlenxAi(a2aEndpoint: '/api/a2a.php')` → `/.well-known/agent-card.json`; o `a2a.php` é gravado junto com a API PHP: `PhpApiGenerator().writeTo('build/php', apis, ai: ai, seo: seo)` (`tool/build.dart`) |
 | WebMCP imperativo | `recomendar_solucao`, `listar_servicos_e_solucoes`, `obter_contato`, `enviar_contato` (esquema tipado) |
 | Origin trial | `<meta http-equiv="origin-trial">` com `originTrialTokens` |
 | `.htaccess` (build estático) | `Link` headers, `Accept: text/markdown`, `AddType .md`, charset |
