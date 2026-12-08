@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2+1
+
+- **chore:** remove imports redundantes do teste de IA (zero avisos de análise).
+
 ## 0.6.2
 
 - **feat(ai):** `PhpApiGenerator.writeTo(..., ai:, seo:, notifyEmail:)` grava também o `a2a.php` quando há `FlenxAi.a2aEndpoint` — sem ferramenta manual no build. Docs esclarecem que `contactEndpoint` só informa a URL (o `leads.php` vem do `ApiEndpoint`).
