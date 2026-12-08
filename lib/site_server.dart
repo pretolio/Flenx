@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 
+import 'ai/ai.dart';
 import 'api/api.dart';
 import 'auth/token_verifier.dart';
 import 'seo/seo.dart';
@@ -40,6 +41,7 @@ class FlenxServer {
     this.floatingButtons = const [],
     this.preloadImages = const [],
     this.emitHtaccess = true,
+    this.ai,
     this.lang = 'pt-BR',
     this.flutterBootstrap = 'flutter_bootstrap.js?cb=1',
   });
@@ -77,6 +79,9 @@ class FlenxServer {
   /// ErrorDocument 404, redirect www→sem-www, gzip e cache. Ignorado por hosts
   /// não-Apache. Desligue com `emitHtaccess: false`.
   final bool emitHtaccess;
+
+  /// Recursos para agentes de IA (ARD, WebMCP, Markdown por página…).
+  final FlenxAi? ai;
   final String lang;
   final String flutterBootstrap;
 
@@ -92,6 +97,8 @@ class FlenxServer {
     // jaspr_cli na 1ª requisição (dentro do handler, aguardado antes da
     // resposta). Assim a fila enche antes do crawler esvaziá-la — evita a
     // corrida que deixava só a raiz gerada.
+    final seoEndpoints = SeoEndpoints(config: seo, registry: registry, ai: ai);
+    final aiHead = ai == null ? null : AiHead(seo, ai!);
     var reportedAll = false;
     Future<void> reportGenerateRoutes() async {
       if (reportedAll) return;
@@ -109,13 +116,16 @@ class FlenxServer {
         ]) {
           await ServerApp.requestRouteGeneration(extra);
         }
+        for (final extra in await seoEndpoints.aiPaths()) {
+          await ServerApp.requestRouteGeneration(extra);
+        }
       } catch (_) {
         // Proxy pode fechar durante o shutdown — ignora.
       }
     }
 
     // /robots.txt, /sitemap.xml, /llms.txt, /llms-full.txt automáticos.
-    SeoEndpoints(config: seo, registry: registry).mountOn(router);
+    seoEndpoints.mountOn(router);
 
     // APIs declarativas (envelope/validação/paginação/auth padrão).
     if (apis.isNotEmpty && db != null) {
@@ -172,6 +182,8 @@ class FlenxServer {
                 attributes: const {'as': 'image', 'fetchpriority': 'high'},
               ),
             ...headExtra,
+            if (aiHead != null && known)
+              ...aiHead.build(routeMeta, await registry.resolveAll()),
             if (result?.island ?? false)
               script(src: flutterBootstrap, defer: true),
           ],
@@ -223,7 +235,9 @@ class FlenxServer {
           defaultValue: 'build/jaspr',
         );
         try {
-          File('$outDir/.htaccess').writeAsStringSync(_htaccess);
+          File('$outDir/.htaccess').writeAsStringSync(
+            _htaccess + (ai == null ? '' : AiHtaccess(seo, ai!).build()),
+          );
         } catch (_) {
           // Ambiente sem acesso de escrita — ignora silenciosamente.
         }
@@ -243,7 +257,7 @@ class FlenxServer {
       '  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]\n'
       '</IfModule>\n'
       '<IfModule mod_deflate.c>\n'
-      '  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml\n'
+      '  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml\n'
       '</IfModule>\n'
       '<IfModule mod_expires.c>\n'
       '  ExpiresActive On\n'
@@ -252,6 +266,13 @@ class FlenxServer {
       '  ExpiresByType image/webp "access plus 1 year"\n'
       '  ExpiresByType image/png "access plus 1 year"\n'
       '  ExpiresByType image/jpeg "access plus 1 year"\n'
+      '  ExpiresByType image/svg+xml "access plus 1 year"\n'
+      '  ExpiresByType image/gif "access plus 1 year"\n'
+      '  ExpiresByType image/avif "access plus 1 year"\n'
+      '  ExpiresByType image/x-icon "access plus 1 year"\n'
+      '  ExpiresByType image/vnd.microsoft.icon "access plus 1 year"\n'
+      '  ExpiresByType text/javascript "access plus 1 year"\n'
+      '  ExpiresByType font/woff2 "access plus 1 year"\n'
       '  ExpiresByType text/html "access plus 0 seconds"\n'
       '</IfModule>\n'
       // HTML sempre revalidado (evita servir pagina velha que aponta p/ PDF em cache).

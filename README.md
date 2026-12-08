@@ -48,9 +48,88 @@ O que ele faz por você, sem configuração:
 > Por baixo, o Flenx usa o [jaspr](https://jaspr.site) (o "Flutter para a web") — mas você não
 > precisa saber disso pra usar: é só Dart e os componentes deste guia.
 
+## 🤖 Recursos para agentes de IA (`FlenxAi`)
+
+Uma única configuração liga tudo; cada projeto só informa a sua. Sem `ai:`, nada disso é gerado.
+
+```dart
+await FlenxApp.run(
+  options: options, seo: seo, routes: routes, notFound: notFound,
+  ai: FlenxAi(
+    originTrialTokens: ['<token do origin trial do WebMCP>'],   // um por origem
+    contactEndpoint: '/api/leads.php',                          // POST JSON → ferramenta enviar_contato
+    contactFields: [AiContactField('email', 'E-mail', required: true, format: 'email')],
+    catalog: [AiCatalogItem(name: 'Serviço', url: '/servico/', description: '…', keywords: ['palavra'])],
+    mcpUrl: 'https://…/mcp',                                    // opcional: MCP/A2A/ask/OpenAPI de um backend existente
+    agentCardUrl: 'https://…/.well-known/agent-card.json',
+  ),
+);
+```
+
+| O que o build gera | Onde |
+|---|---|
+| Manifesto ARD (Agentic Resource Discovery) | `/.well-known/ard.json` + `<link rel="ard">` + `Agentmap:` no `robots.txt` |
+| Manifesto de IA e catálogo JSON | `/.well-known/ai.json`, `/ai/catalog.json` |
+| Markdown por página | `/<rota>/index.md` + `<link rel="alternate" type="text/markdown">` |
+| Agente A2A 1.0 (opcional) | `FlenxAi(a2aEndpoint: '/api/a2a.php')` → `/.well-known/agent-card.json`; o servidor vem de `AiA2aPhpGenerator(siteUrl:, organization:, notifyEmail:).generate()` gravado em `api/a2a.php` no build (ex.: `tool/gen_php.dart`) |
+| WebMCP imperativo | `recomendar_solucao`, `listar_servicos_e_solucoes`, `obter_contato`, `enviar_contato` (esquema tipado) |
+| Origin trial | `<meta http-equiv="origin-trial">` com `originTrialTokens` |
+| `.htaccess` (build estático) | `Link` headers, `Accept: text/markdown`, `AddType .md`, charset |
+
+**Formulários (WebMCP declarativo):** `FlenxLeadForm(toolName:, toolDescription:)` e
+`FlenxFormField(toolDescription:)` emitem `toolname`, `tooldescription` e `toolparamdescription`.
+Só o que o agente pode preencher deve ter descrição; o checkbox de consentimento (LGPD) pede confirmação do usuário.
+
+**Mapa no JSON-LD:** `SeoConfig(mapUrl: ...)` → `hasMap`. O `address`/`geo` do `SeoConfig` já viram `PostalAddress`/`GeoCoordinates`.
+
+### Como gerar o token do origin trial (WebMCP)
+
+O WebMCP (`document.modelContext`) só existe no Chrome comum com um **token de origin trial** (Chrome 149+).
+Sem token, as ferramentas só funcionam com a flag `chrome://flags/#enable-webmcp-testing`.
+
+1. Abra a página de registro do trial: <https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241>
+2. Entre com a conta Google.
+3. Em **Web Origin**, informe a origem **exata** com `https://`:
+   - um site só: `https://www.seusite.com.br`;
+   - vários subdomínios (`a.seusite.com.br`, `b.seusite.com.br`…): registre o domínio **raiz**
+     `https://seusite.com.br` e marque **Match all subdomains**.
+   > O token vale só para a origem registrada (e, com a opção marcada, para os **filhos** dela).
+   > `www.seusite.com.br` **não** cobre `a.seusite.com.br` — são irmãos. Registre a raiz.
+4. Aceite os termos e clique em **Register**; copie o token (string longa que começa com `A…`).
+5. Coloque no projeto: `FlenxAi(originTrialTokens: ['<token>'])`. O Flenx emite
+   `<meta http-equiv="origin-trial" content="…">` em todas as páginas.
+6. Confira: decodifique a parte JSON do token (base64) e veja `origin`, `isSubdomain` e `expiry`; abra o site no
+   Chrome e rode `typeof document.modelContext` no console (deve dar `"object"`) ou rode o Lighthouse
+   (categoria Agentic Browsing).
+7. O token **expira** (veja `expiry`): gere outro antes da data.
+
+### Como testar o site
+
+Depois de publicar, teste a URL do site (a de produção, não `localhost`) nestas ferramentas
+(também em Dart: `FlenxCheckTools`):
+
+| Ferramenta | Para quê |
+|---|---|
+| [PageSpeed Insights](https://pagespeed.web.dev/analysis/) | Desempenho, acessibilidade, boas práticas, SEO e **Navegação agêntica** (Lighthouse). |
+| [Teste de Resultados Multimídia](https://search.google.com/test/rich-results?hl=pt-br) | Dados estruturados (JSON-LD) elegíveis a resultados avançados no Google. |
+| [Schema Markup Validator](https://validator.schema.org) | Valida qualquer JSON-LD/schema.org, inclusive tipos sem resultado avançado. |
+
+> **Para chegar a 6/6 na Navegação agêntica é obrigatório ter o token do origin trial do WebMCP** (seção acima).
+> Sem token o Chrome não expõe o WebMCP, e as 3 auditorias de WebMCP (cobertura de formulários, ferramentas
+> registradas e validade dos esquemas) ficam "não aplicáveis": o máximo é 4/4. Com o token, todas rodam e passam.
+> Para um site com vários subdomínios, registre a **raiz** com **Match all subdomains**.
+
+Resultado esperado no PageSpeed Insights (100 em tudo e **Navegação agêntica 6/6**):
+
+| Computador | Celular |
+|---|---|
+| ![PageSpeed no computador: 100/100/100/100 e Navegação agêntica 6/6](doc/images/pagespeed-6de6-computador.png) | ![PageSpeed no celular: 100/100/100/100 e Navegação agêntica 6/6](doc/images/pagespeed-6de6-celular.png) |
+
 ## 📑 Índice
 
 - [Recursos](#-recursos)
+- [Agentes de IA (`FlenxAi`) e token do origin trial](#-recursos-para-agentes-de-ia-flenxai)
+- [Como testar o site (PageSpeed, Rich Results, Schema)](#como-testar-o-site)
 - [Começar](#-começar)
 - [Build e deploy](#️-build-e-deploy)
 - [Regras de ouro (escreva só Dart)](#-regras-de-ouro-escreva-só-dart)
@@ -66,6 +145,7 @@ O que ele faz por você, sem configuração:
 - **Aparece bem no Google (SEO)** — sozinho, gera as meta tags, `sitemap.xml`, `robots.txt`, arquivos para IAs (`llms.txt`) e a página de erro `404` — a partir da lista de páginas.
 - **Sua marca sem escrever CSS** — cor principal, favicon, tamanho do logo e estilos globais por parâmetros simples (`primaryColor`, `faviconUrl`, `globalStyles`…).
 - **Extras em todas as páginas** — botão flutuante de WhatsApp/Telegram (`floatingButtons`), scripts de analytics (`globalScripts`) e pré-carregamento de imagens (`preloadImages`).
+- **Pronto para agentes de IA** — uma única config (`FlenxAi`) liga ARD, manifesto, catálogo, Markdown por página, WebMCP (ferramentas + formulários) e o token de origin trial. Veja [como gerar o token](#como-gerar-o-token-do-origin-trial-webmcp).
 - **Marketing e medição** — ligue pixels (Google Analytics, Meta, Google Ads, Bing, LinkedIn), push (Firebase) e o banner de cookies (LGPD) só passando os IDs. Um `flenx.track('Lead')` avisa todos os pixels de uma vez.
 - **Publicar é 1 comando** — gera o site pronto (HTML + SEO + `404` + favicon + `.htaccess`) pra subir em qualquer hospedagem.
 - **Cresce quando você precisar** — blog (Markdown e/ou banco, com editor), painel administrativo, formulários, APIs e banco de dados (Supabase, Firebase, REST…).

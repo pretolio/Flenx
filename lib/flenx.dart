@@ -38,6 +38,9 @@ export 'growth/growth.dart';
 // SEO/GEO/AEO + sitemap + robots + llms
 export 'seo/seo.dart';
 
+// Recursos para agentes de IA (ARD, WebMCP, Markdown por página, manifesto)
+export 'ai/ai.dart';
+
 // Blog (engine + páginas + paginação + scaffold de post)
 // Fontes de posts: Markdown (.md) E/OU banco de dados — combináveis.
 export 'blog/blog.dart';

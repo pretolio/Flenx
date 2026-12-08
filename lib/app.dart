@@ -13,6 +13,7 @@ import 'package:jaspr/server.dart';
 import 'flenx_palette.dart';
 
 import 'ads/ads_config.dart';
+import 'ai/ai.dart';
 import 'growth/flenx_tracking.dart';
 import 'growth/flenx_consent.dart';
 import 'api/api.dart';
@@ -124,6 +125,9 @@ class FlenxApp {
     List<String> preloadImages = const [],
     // Gera `.htaccess` (Apache/LiteSpeed) no build estático. Padrão: sim.
     bool emitHtaccess = true,
+    // Recursos para agentes de IA (ARD, WebMCP, Markdown por página, manifesto,
+    // origin trial). Uma única configuração; nulo = desligado.
+    FlenxAi? ai,
   }) async {
     Jaspr.initializeApp(options: options);
 
@@ -206,6 +210,7 @@ class FlenxApp {
       ],
       preloadImages: preloadImages,
       emitHtaccess: emitHtaccess,
+      ai: ai,
       lang: lang,
       resolvePage: (path, query) async {
         final blogNow = await blogFor(path);

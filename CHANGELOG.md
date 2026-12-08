@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+- **feat(ai):** `FlenxAi` — uma única configuração (`FlenxApp.run(ai: FlenxAi(...))`) liga os recursos para agentes de IA: `/.well-known/ard.json` (ARD, validado contra o schema oficial) + `<link rel="ard">` + `Agentmap:` no `robots.txt`; `/.well-known/ai.json` (manifesto); `/ai/catalog.json`; Markdown por página (`/<rota>/index.md` + `<link rel="alternate" type="text/markdown">`); ferramentas WebMCP imperativas (`recomendar_solucao`, `listar_servicos_e_solucoes`, `obter_contato`, `enviar_contato`) com `inputSchema` tipado; meta `origin-trial` (`originTrialTokens`); e, no `.htaccess` do build estático, `Link` headers, `Accept: text/markdown`, `AddType .md` e charset. Cada projeto só informa a sua configuração (tokens, endpoint de contato, catálogo, URLs de MCP/A2A).
+- **feat(ui):** `FlenxLeadForm(toolName:, toolDescription:)` e `FlenxFormField(toolDescription:)` — WebMCP declarativo (`toolname`, `tooldescription`, `toolparamdescription`).
+- **fix(seo):** JSON-LD: `LocalBusiness` ganha `@id` e `image` (`defaultImage`/`logoUrl`) e aceita `SeoConfig.priceRange`; `Service.provider` referencia por `@id`, sem criar um segundo `LocalBusiness` incompleto (avisos do Teste de Rich Results).
+- **docs/feat(ai):** `FlenxCheckTools` e seção "Como testar o site" (PageSpeed, Rich Results, Schema Validator) no README/AGENTS/CLAUDE, com o aviso de que o token do origin trial é necessário para 6/6.
+- **fix(ui):** `FlenxFloatingButton` (WhatsApp, Telegram, Messenger) com fundos de contraste AA (≥ 4,5:1) com o texto branco.
+- **fix(seo):** `llms.txt`/`llms-full.txt` não repetem o título "Sobre" quando `SeoConfig.about` já começa com um título Markdown.
+- **feat(ai):** A2A 1.0 por site: `FlenxAi(a2aEndpoint: '/api/a2a.php')` publica o cartão em `/.well-known/agent-card.json` (`AiAgentCardGenerator`) e liga o ARD/manifesto a ele; `AiA2aPhpGenerator` gera o `api/a2a.php` (JSON-RPC, lê `ai/catalog.json`, registra contato só com consentimento e e-mail à equipe) para hospedagem PHP estática, no molde do `leads.php`.
+- **feat(ui):** `FlenxImage` e o logo do header leem o tamanho real da imagem em `web/` (JPEG, PNG, GIF, WebP, SVG) no servidor e emitem `width`/`height` no `<img>` — o navegador reserva o espaço (sem layout shift), sem configurar nada.
+- **feat(site):** `.htaccess` do build estático com cache de 1 ano também para SVG, GIF, AVIF, ícones, JS (`text/javascript`) e WOFF2.
+- **fix(a11y):** o link da política no consentimento do `FlenxLeadForm` agora é sublinhado (os links dentro de texto não dependem só da cor).
+- **feat(seo):** `SeoConfig(mapUrl:)` → JSON-LD `hasMap`; `RobotsTxtGenerator.generate(agentmapPath:)`.
+
 ## 0.5.1
 
 - **fix(lint):** corrige avisos de análise estática do pub.dev (comentário de biblioteca solto em `flenx_pdf_models.dart` e `<veículo>` interpretado como HTML em `GooglePreferredSource`).

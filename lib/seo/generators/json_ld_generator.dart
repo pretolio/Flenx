@@ -25,17 +25,16 @@ class JsonLdGenerator {
     ];
   }
 
+  String get _orgId => '${config.baseUrl}/#organization';
+
   Map<String, dynamic> _service(SeoService s) => {
     '@context': 'https://schema.org',
     '@type': 'Service',
     'name': s.name,
     if (s.description != null) 'description': s.description,
     if (s.serviceType != null) 'serviceType': s.serviceType,
-    'provider': {
-      '@type': config.address != null ? 'LocalBusiness' : 'Organization',
-      'name': config.organizationName ?? config.siteName,
-      'url': config.baseUrl,
-    },
+    // Referência por @id: não cria um 2º LocalBusiness incompleto (sem endereço/telefone/imagem).
+    'provider': {'@id': _orgId},
     if (s.areaServed.isNotEmpty) 'areaServed': s.areaServed,
     if (s.url != null) 'url': config.url(s.url!),
   };
@@ -45,9 +44,14 @@ class JsonLdGenerator {
     return {
       '@context': 'https://schema.org',
       '@type': addr != null ? 'LocalBusiness' : 'Organization',
+      '@id': _orgId,
       'name': config.organizationName ?? config.siteName,
       'url': config.baseUrl,
       if (config.logoUrl != null) 'logo': config.url(config.logoUrl!),
+      if ((config.defaultImage ?? config.logoUrl) != null)
+        'image': config.url((config.defaultImage ?? config.logoUrl)!),
+      if (addr != null && config.priceRange != null)
+        'priceRange': config.priceRange,
       if (config.telephone != null) 'telephone': config.telephone,
       if (config.email != null) 'email': config.email,
       if (config.sameAs.isNotEmpty) 'sameAs': config.sameAs,
@@ -58,6 +62,7 @@ class JsonLdGenerator {
           'reviewCount': config.reviewCount,
         },
       if (addr != null) 'address': addr.toJsonLd(),
+      if (config.mapUrl != null) 'hasMap': config.mapUrl,
       if (addr != null && addr.hasGeo)
         'geo': {
           '@type': 'GeoCoordinates',

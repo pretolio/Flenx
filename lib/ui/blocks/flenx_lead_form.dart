@@ -13,6 +13,7 @@ class FlenxFormField {
     this.required = false,
     this.half = false,
     this.options = const [],
+    this.toolDescription,
   });
 
   final String name;
@@ -28,6 +29,9 @@ class FlenxFormField {
 
   /// Opções do `select`.
   final List<String> options;
+
+  /// Descrição do campo para agentes de IA (`toolparamdescription` do WebMCP).
+  final String? toolDescription;
 }
 
 /// Formulário de captura de leads configurável, só-Dart (o CSS/JS fica
@@ -56,6 +60,10 @@ class FlenxLeadForm extends StatelessComponent {
     this.consentLinkLabel = 'Política de Privacidade',
     this.requiredMessage = 'Preencha os campos obrigatórios (*).',
     this.consentRequiredMessage = 'É preciso aceitar para continuar.',
+    this.toolName,
+    this.toolDescription,
+    this.consentToolDescription =
+        'Consentimento do usuário (LGPD): só a própria pessoa pode marcar; o agente deve pedir essa confirmação.',
     super.key,
   });
 
@@ -94,6 +102,13 @@ class FlenxLeadForm extends StatelessComponent {
   final String requiredMessage;
   final String consentRequiredMessage;
 
+  /// WebMCP declarativo: expõe o formulário como ferramenta para agentes de IA
+  /// (`toolname` + `tooldescription`). Informe os dois; cada [FlenxFormField]
+  /// pode ter `toolDescription`.
+  final String? toolName;
+  final String? toolDescription;
+  final String consentToolDescription;
+
   static const _css = '''
 .fxlf{background:#fff;border-radius:20px;padding:28px 26px;box-shadow:0 34px 80px rgba(0,0,0,.32);font-family:inherit;border-top:5px solid var(--fxlf-accent)}
 .fxlf__badge{display:inline-block;font-size:.76rem;font-weight:700;color:#0e7a4f;background:#e7f7ef;border-radius:999px;padding:5px 12px;margin:0 0 10px}
@@ -108,18 +123,25 @@ class FlenxLeadForm extends StatelessComponent {
 .fxlf__btn{margin-top:20px;width:100%;border:0;border-radius:999px;padding:15px 22px;background:linear-gradient(135deg,var(--fxlf-accent),var(--fxlf-accent-dark));color:#fff;font-weight:800;font-size:1.06rem;cursor:pointer;box-shadow:0 12px 26px rgba(14,34,64,.28);transition:transform .15s ease,box-shadow .15s ease}
 .fxlf__btn:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(14,34,64,.36)}
 .fxlf__note{margin:12px 0 0;font-size:.82rem;color:#61728c;text-align:center}
-.fxlf__note a{color:var(--fxlf-accent);text-decoration:none;font-weight:700}
+.fxlf__note a{color:var(--fxlf-accent);text-decoration:underline;font-weight:700}
 .fxlf__consent{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-size:.8rem;color:#485a74;font-weight:500}
 .fxlf__consent input{width:auto;margin-top:2px}
-.fxlf__consent a{color:var(--fxlf-accent);font-weight:700;text-decoration:none}
+.fxlf__consent a{color:var(--fxlf-accent);font-weight:700;text-decoration:underline}
 ''';
 
   Component _control(FlenxFormField f) {
-    final req = {if (f.required) 'required': ''};
+    final req = {
+      if (f.required) 'required': '',
+      if (f.toolDescription != null) 'toolparamdescription': f.toolDescription!,
+    };
     if (f.type == 'select') {
       return Component.element(
         tag: 'select',
-        attributes: {'name': f.name, 'id': '${formId}-${f.name}'},
+        attributes: {
+          'name': f.name,
+          'id': '${formId}-${f.name}',
+          if (f.toolDescription != null) 'toolparamdescription': f.toolDescription!,
+        },
         children: [for (final o in f.options) Component.element(tag: 'option', children: [Component.text(o)])],
       );
     }
@@ -189,6 +211,10 @@ class FlenxLeadForm extends StatelessComponent {
       tag: 'form',
       id: formId,
       classes: 'fxlf',
+      attributes: {
+        if (toolName != null && toolDescription != null) 'toolname': toolName!,
+        if (toolName != null && toolDescription != null) 'tooldescription': toolDescription!,
+      },
       styles: Styles(raw: {'--fxlf-accent': accent, '--fxlf-accent-dark': accentDark, '--fxlf-ink': FlenxPalette.ink}),
       children: [
         Component.element(tag: 'style', children: const [RawText(_css)]),
@@ -198,7 +224,7 @@ class FlenxLeadForm extends StatelessComponent {
         ...rows,
         if (consentText != null)
           Component.element(tag: 'label', classes: 'fxlf__consent', attributes: {'for': '$formId-consent'}, children: [
-            Component.element(tag: 'input', attributes: {'type': 'checkbox', 'id': '$formId-consent', 'name': 'consent'}),
+            Component.element(tag: 'input', attributes: {'type': 'checkbox', 'id': '$formId-consent', 'name': 'consent', if (toolName != null) 'toolparamdescription': consentToolDescription}),
             span([
               Component.text('$consentText '),
               if (consentHref != null)

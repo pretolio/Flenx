@@ -8,7 +8,10 @@ class RobotsTxtGenerator {
   final SeoConfig config;
 
   /// [sitemapPaths]: caminhos dos sitemaps a anunciar (ex.: `/sitemap.xml`).
-  String generate({List<String> sitemapPaths = const ['/sitemap.xml']}) {
+  String generate({
+    List<String> sitemapPaths = const ['/sitemap.xml'],
+    String? agentmapPath,
+  }) {
     final b = StringBuffer()
       ..writeln('# robots.txt — ${config.siteName}')
       ..writeln('# Gerado automaticamente pelo Flenx');
@@ -36,6 +39,8 @@ class RobotsTxtGenerator {
     for (final path in sitemapPaths) {
       b.writeln('Sitemap: ${config.url(path)}');
     }
+    // Descoberta ARD (Agentic Resource Discovery).
+    if (agentmapPath != null) b.writeln('Agentmap: ${config.url(agentmapPath)}');
     // Aponta o llms.txt como comentário (não há diretiva oficial).
     b.writeln('# LLMs: ${config.url('/llms.txt')}');
     return b.toString();

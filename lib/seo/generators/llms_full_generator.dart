@@ -48,9 +48,12 @@ class LlmsFullGenerator {
     }
 
     if (config.about != null) {
+      if (!config.about!.trimLeft().startsWith('#')) {
+        b
+          ..writeln('## Sobre a empresa')
+          ..writeln();
+      }
       b
-        ..writeln('## Sobre a empresa')
-        ..writeln()
         ..writeln(config.about!.trim())
         ..writeln();
     }

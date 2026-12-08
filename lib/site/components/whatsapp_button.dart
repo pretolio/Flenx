@@ -42,7 +42,7 @@ class WhatsappButton extends StatelessComponent {
           'display': 'inline-flex',
           'align-items': 'center',
           'gap': '8px',
-          'background': '#25D366',
+          'background': '#0B7A43',
           'color': '#ffffff',
           'padding': '12px 18px',
           'border-radius': '999px',

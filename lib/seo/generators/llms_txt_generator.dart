@@ -54,9 +54,13 @@ class LlmsTxtGenerator {
     }
 
     if (config.about != null) {
+      // Se o texto já abre com o próprio título (`## Sobre…`), não repete o "## Sobre".
+      if (!config.about!.trimLeft().startsWith('#')) {
+        b
+          ..writeln('## Sobre')
+          ..writeln();
+      }
       b
-        ..writeln('## Sobre')
-        ..writeln()
         ..writeln(config.about!.trim())
         ..writeln();
     }

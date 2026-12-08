@@ -41,7 +41,7 @@ class FlenxFloatingButton extends StatelessComponent {
     super.key,
   }) : icon = '💬',
        iconImage = null,
-       background = '#25D366',
+       background = '#0B7A43',
        textColor = '#ffffff',
        pulse = false,
        pulseColor = 'rgba(37,99,235,.55)';
@@ -57,7 +57,7 @@ class FlenxFloatingButton extends StatelessComponent {
     super.key,
   }) : icon = '✈️',
        iconImage = null,
-       background = '#229ED9',
+       background = '#1773A0',
        textColor = '#ffffff',
        pulse = false,
        pulseColor = 'rgba(37,99,235,.55)';
@@ -73,7 +73,7 @@ class FlenxFloatingButton extends StatelessComponent {
     super.key,
   }) : icon = '💬',
        iconImage = null,
-       background = '#0084FF',
+       background = '#0066CC',
        textColor = '#ffffff',
        pulse = false,
        pulseColor = 'rgba(37,99,235,.55)';

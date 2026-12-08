@@ -53,4 +53,13 @@ void main() {
       expect(out, contains('Um teste.'));
     });
   });
+
+  test('não repete "## Sobre" quando o about já traz o próprio título', () {
+    const c = SeoConfig(baseUrl: 'https://exemplo.com', siteName: 'E', description: 'd', about: '## Sobre a E\n\nTexto.');
+    final txt = const LlmsTxtGenerator(c).generate(routes);
+    expect(txt, contains('## Sobre a E'));
+    expect(txt, isNot(contains('## Sobre\n')));
+    const c2 = SeoConfig(baseUrl: 'https://exemplo.com', siteName: 'E', description: 'd', about: 'Texto livre.');
+    expect(const LlmsTxtGenerator(c2).generate(routes), contains('## Sobre\n'));
+  });
 }

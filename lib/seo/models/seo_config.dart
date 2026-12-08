@@ -12,6 +12,7 @@ class SeoConfig {
     this.twitterHandle,
     this.logoUrl,
     this.defaultImage,
+    this.priceRange,
     this.organizationName,
     this.sameAs = const [],
     this.searchUrlTemplate,
@@ -20,6 +21,7 @@ class SeoConfig {
     this.email,
     this.address,
     this.about,
+    this.mapUrl,
     this.googleSiteVerification,
     this.bingSiteVerification,
     this.ratingValue,
@@ -40,6 +42,9 @@ class SeoConfig {
   /// Imagem padrão de compartilhamento (og:image/twitter:image) usada quando a
   /// rota não define `RouteMeta.image`. Ideal ~1200x630. Cai para [logoUrl].
   final String? defaultImage;
+
+  /// Faixa de preço do `LocalBusiness` (ex.: `$$`). Opcional; só vai ao JSON-LD com endereço.
+  final String? priceRange;
   final String? organizationName;
 
   /// Perfis sociais/oficiais (JSON-LD `sameAs`).
@@ -58,6 +63,9 @@ class SeoConfig {
   /// Endereço físico — quando preenchido, o schema muda de Organization para
   /// LocalBusiness, habilitando rich results de endereço/geo no Google.
   final SeoAddress? address;
+
+  /// Link do mapa (Google Maps) do endereço → JSON-LD `hasMap`.
+  final String? mapUrl;
 
   /// Markdown com informações detalhadas da empresa: história, serviços,
   /// área de atuação, contatos, horários, diferenciais, etc.
