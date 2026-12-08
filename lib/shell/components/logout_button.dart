@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Botão "Sair" no rodapé da sidebar.
 class LogoutButton extends StatelessWidget {

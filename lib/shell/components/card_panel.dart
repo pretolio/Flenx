@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Painel branco com título e conteúdo (container genérico do dashboard).
 class CardPanel extends StatelessWidget {

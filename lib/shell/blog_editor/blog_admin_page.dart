@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../admin/admin_rest_client.dart';
 import 'post_editor_page.dart';

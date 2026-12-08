@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Campos de cabeçalho do post (estilo G1): manchete, linha-fina, resumo,
 /// autor, categoria, tags e imagem de capa. Guarda os controllers e os expõe

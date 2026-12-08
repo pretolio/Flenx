@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- **fix(lint):** os 26 avisos do pub.dev (`package:flutter/material.dart` obsoleto) — o shell/admin usa `package:material_ui/material_ui.dart`. O mínimo passa a ser Dart ^3.13 / Flutter ≥ 3.47.
+
 ## 0.6.0
 
 - **feat(ai):** `FlenxAi` — uma única configuração (`FlenxApp.run(ai: FlenxAi(...))`) liga os recursos para agentes de IA: `/.well-known/ard.json` (ARD, validado contra o schema oficial) + `<link rel="ard">` + `Agentmap:` no `robots.txt`; `/.well-known/ai.json` (manifesto); `/ai/catalog.json`; Markdown por página (`/<rota>/index.md` + `<link rel="alternate" type="text/markdown">`); ferramentas WebMCP imperativas (`recomendar_solucao`, `listar_servicos_e_solucoes`, `obter_contato`, `enviar_contato`) com `inputSchema` tipado; meta `origin-trial` (`originTrialTokens`); e, no `.htaccess` do build estático, `Link` headers, `Accept: text/markdown`, `AddType .md` e charset. Cada projeto só informa a sua configuração (tokens, endpoint de contato, catálogo, URLs de MCP/A2A).

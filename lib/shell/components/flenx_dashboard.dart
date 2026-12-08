@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/activity_item.dart';
 import '../models/dashboard_stat.dart';

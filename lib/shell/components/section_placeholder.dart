@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Placeholder de seção "em construção" (Posts, Tags, etc.).
 class SectionPlaceholder extends StatelessWidget {

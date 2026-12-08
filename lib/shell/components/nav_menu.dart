@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/nav_item.dart';
 import 'expandable_nav_tile.dart';

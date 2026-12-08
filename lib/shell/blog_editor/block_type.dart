@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tipos de bloco que o editor de post (estilo G1) oferece. Espelha os
 /// [PostBlock] da lib; cada um tem rótulo e ícone para o menu "adicionar".

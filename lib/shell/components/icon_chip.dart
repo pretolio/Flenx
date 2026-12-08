@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Quadradinho colorido com ícone (usado em cards e listas do dashboard).
 class IconChip extends StatelessWidget {
